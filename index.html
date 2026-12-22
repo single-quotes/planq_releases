@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Download PlanQ</title>
+<meta name="description" content="Download the PlanQ app for Android and Mac.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#fff;--fg:#09090b;--muted:#52525b;--line:#e4e4e7;--primary:#2157cf;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#09090b;--fg:#fafafa;--muted:#a1a1aa;--line:#27272a;--primary:#3b82f6;--on:#09090b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Geist,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:64px 24px}
+header{display:flex;gap:16px;align-items:center;margin-bottom:40px}
+header img{width:64px;height:64px;border-radius:14px;border:1px solid var(--line)}
+h1{font-size:32px;line-height:1.2;margin:0;letter-spacing:-.02em}
+p{margin:0}
+.muted{color:var(--muted)}
+.files{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:48px}
+section{border:1px solid var(--line);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px}
+h2{font-size:18px;line-height:1.3;margin:0}
+.btn{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:8px;background:var(--primary);color:var(--on);font-weight:600;text-decoration:none}
+a{color:var(--primary)}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+h3{font-size:16px;margin:32px 0 8px}
+ol{margin:0;padding-left:20px}
+li{margin:4px 0}
+footer{margin-top:48px;padding-top:24px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:24px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="icon.png" alt=""><div><h1>PlanQ</h1><p class="muted" id="version">See plans, answer approvals and control your lanes.</p></div></header>
+<div class="files">
+<section><h2>Android</h2><p class="muted">For phones and tablets.</p><a class="btn" id="android" href="https://github.com/single-quotes/planq_releases/releases/latest">Download for Android</a></section>
+<section><h2>Mac</h2><p class="muted">For Apple silicon and Intel.</p><a class="btn" id="macos" href="https://github.com/single-quotes/planq_releases/releases/latest">Download for Mac</a></section>
+</div>
+<h3>Install on Android</h3>
+<ol><li>Open the downloaded file.</li><li>If the phone asks, allow installs from your browser.</li></ol>
+<h3>Install on a Mac</h3>
+<ol><li>Open the zip and move PlanQ to Applications.</li><li>Open PlanQ. The first time, macOS says it cannot check the app.</li><li>Go to System Settings, Privacy &amp; Security, and choose Open Anyway.</li></ol>
+<h3>Sign in</h3>
+<p>You need a PlanQ server and an account on it. The app asks for the server address when you sign in.</p>
+<footer><a href="https://github.com/single-quotes/planq_releases/releases">All versions</a><a id="sums" href="https://github.com/single-quotes/planq_releases/releases/latest">Checksums</a></footer>
+</main>
+<script>
+// Without this the buttons still open the newest release page.
+fetch('https://api.github.com/repos/single-quotes/planq_releases/releases/latest')
+  .then(r => r.ok ? r.json() : Promise.reject(r.status))
+  .then(rel => {
+    const set = (id, end) => {
+      const f = rel.assets.find(a => a.name.endsWith(end));
+      if (f) document.getElementById(id).href = f.browser_download_url;
+    };
+    set('android', '-android.apk'); set('macos', '-macos.zip'); set('sums', 'SHA256SUMS');
+    document.getElementById('version').textContent =
+      'Version ' + rel.tag_name.replace(/^v/, '') + ', ' +
+      new Date(rel.published_at).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+  }).catch(() => {});
+</script>
+</body>
+</html>
